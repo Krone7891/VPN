@@ -225,9 +225,18 @@ public class KroneVpnService extends VpnService {
                 }
             } catch (Exception ignored) {
             }
-            timer.postDelayed(this, 5000);
+            // Bildschirm aus: seltener nachsehen (Strom sparen) – "Jetzt orten" und Updates kommen trotzdem an
+            timer.postDelayed(this, bildschirmAn() ? 5000 : 30_000);
         }
     };
+
+    private boolean bildschirmAn() {
+        try {
+            return getSystemService(android.os.PowerManager.class).isInteractive();
+        } catch (Exception e) {
+            return true;
+        }
+    }
 
     /** "Standort teilen" (nur wenn in der App eingeschaltet): WLAN-Name + Standort alle 5 Minuten an den Server */
     private final Runnable reportLoc = new Runnable() {

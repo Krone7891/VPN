@@ -1,23 +1,23 @@
 {
-  "version": "1.5.5",
+  "version": "1.5.6",
   "files": {
     "android": {
       "name": "KroneVPN.apk",
-      "size": 2245364,
-      "sha256": "bbc901181ca2ca78284ede75d5e6ed4c888f9c0f73c05fc1e3f63e758a59bdbb",
-      "version": "1.5.4"
+      "size": 2249460,
+      "sha256": "01df7ebf8305eb2ace5fe95099a318dda040f74207a92af4f8e50de5b1f96b64",
+      "version": "1.5.6"
     },
     "linux": {
       "name": "kronevpn-linux",
-      "size": 3095472,
-      "sha256": "a1e6d87c93e75c7674743a70b9fe36ec167d89e53e0415d162f7bafe02f9ba4a",
-      "version": "1.5.5"
+      "size": 3099568,
+      "sha256": "f791728042e80310210f37d314ce4a1ef94be0f4a414dc64828fbf4a4b5a656b",
+      "version": "1.5.6"
     },
     "windows": {
       "name": "KroneVPN.exe",
-      "size": 6998016,
-      "sha256": "53ae7796efac83740ef9da151fc45e039670f601dccaad2cfcd697283035506d",
-      "version": "1.5.5"
+      "size": 6999040,
+      "sha256": "53aca54e0afd3beffdecb7e8bb3052613889b76f0254e9a93c80fc1aa59ca2a0",
+      "version": "1.5.6"
     }
   }
 }

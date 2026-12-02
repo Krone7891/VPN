@@ -68,20 +68,44 @@ final class Standort {
         if (!permitted(c)) return;
         Location best = lastKnown(c);
         send(c, best);
-        // aelter als 5 Minuten: frische Ortung anfordern (Android 11+), Ergebnis wird nachgeschickt
+        // Strom sparen: frische Ortung nur, wenn der letzte Standort aelter als 15 Minuten ist UND das Handy nicht
+        // mehr im selben WLAN haengt wie bei der letzten Ortung (im selben WLAN hat es sich kaum bewegt).
+        // Ohne GPS (WLAN/Mobilfunk-Ortung reicht fuer den Verlauf); genau per GPS nur bei "Jetzt orten".
         long age = best == null ? Long.MAX_VALUE : System.currentTimeMillis() - best.getTime();
-        if (age > 5 * 60_000L && Build.VERSION.SDK_INT >= 30 && System.currentTimeMillis() - lastFresh > 60_000L) {
+        String wlan = bssid(c);
+        boolean gleichesWlan = !wlan.isEmpty() && wlan.equals(p.getString("loc_fresh_bssid", "")) && best != null;
+        if (age > 15 * 60_000L && !gleichesWlan && Build.VERSION.SDK_INT >= 30 && System.currentTimeMillis() - lastFresh > 60_000L) {
             lastFresh = System.currentTimeMillis();
+            p.edit().putString("loc_fresh_bssid", wlan).apply();
             try {
                 LocationManager lm = c.getSystemService(LocationManager.class);
-                String prov = Build.VERSION.SDK_INT >= 31 && lm.getAllProviders().contains(LocationManager.FUSED_PROVIDER)
-                        ? LocationManager.FUSED_PROVIDER
-                        : (lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER) ? LocationManager.NETWORK_PROVIDER : LocationManager.GPS_PROVIDER);
-                lm.getCurrentLocation(prov, null, c.getMainExecutor(), loc -> {
+                java.util.function.Consumer<Location> fertig = loc -> {
                     if (loc != null) send(c, loc);
-                });
+                };
+                if (Build.VERSION.SDK_INT >= 31 && lm.getAllProviders().contains(LocationManager.FUSED_PROVIDER)) {
+                    android.location.LocationRequest req = new android.location.LocationRequest.Builder(0)
+                            .setQuality(android.location.LocationRequest.QUALITY_BALANCED_POWER_ACCURACY)
+                            .setDurationMillis(30_000L)
+                            .build();
+                    lm.getCurrentLocation(LocationManager.FUSED_PROVIDER, req, null, c.getMainExecutor(), fertig);
+                } else if (lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                    lm.getCurrentLocation(LocationManager.NETWORK_PROVIDER, null, c.getMainExecutor(), fertig);
+                }
             } catch (SecurityException | IllegalArgumentException ignored) {
             }
+        }
+    }
+
+    /** BSSID des verbundenen WLANs ("" ohne WLAN oder ohne Erlaubnis) */
+    @SuppressWarnings("deprecation")
+    private static String bssid(Context c) {
+        try {
+            WifiManager wm = c.getSystemService(WifiManager.class);
+            WifiInfo wi = wm == null ? null : wm.getConnectionInfo();
+            String b = wi == null ? null : wi.getBSSID();
+            return b == null || b.equals("02:00:00:00:00:00") ? "" : b;
+        } catch (Exception e) {
+            return "";
         }
     }
 

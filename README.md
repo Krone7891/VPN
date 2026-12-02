@@ -82,6 +82,12 @@ Gerät ── TLS 1.3 :443 ──► (Firewall / Proxy) ──► dein Server �
 | Windows | Programmfenster, Symbol neben der Uhr, läuft als Dienst im Hintergrund | KroneVPN.exe |
 | Linux | als Dienst (systemd) oder im Terminal | `sudo kronevpn-linux 'kronevpn://…' --hintergrund` |
 
+## Neu in Apps 1.5.6 (Server 1.5.1: nur neu gebaut, keine Änderung nötig)
+
+- **Spart Akku:** Fließen eine halbe Minute keine Daten (Handy liegt rum, Bildschirm aus), schickt die App ihr Lebenszeichen nur noch etwa alle 40 Sekunden statt alle 4–17 Sekunden – das Mobilfunk-Modem kann dazwischen schlafen. Sobald wieder Daten fließen, prüft sie sofort die Verbindung und ist wieder im normalen Takt. Funktioniert mit jedem bisherigen Server, Firmen-Firewalls trennen dabei nicht.
+- **Standort sparsamer:** Eine frische Ortung höchstens alle 15 Minuten, ohne GPS (WLAN/Mobilfunk), und gar nicht, solange das Handy im selben WLAN bleibt. Genau per GPS nur noch bei „Jetzt orten“ auf der Admin-Seite. Standorte, die andere Apps ohnehin abfragen, werden weiter kostenlos mitgenommen.
+- **Bildschirm aus:** Die App sieht nur noch alle 30 statt alle 5 Sekunden nach Updates und Aufträgen.
+
 ## Neu in PC-App 1.5.5
 
 - **Fenster passt sich automatisch an:** Die Höhe richtet sich nach dem Inhalt – alles ist sichtbar, ohne Scrollen. Höchstens so hoch wie der Bildschirm (ragt es unten heraus, rutscht es nach oben). Ziehst du das Fenster selbst größer oder kleiner, bleibt es so, bis sich der Inhalt ändert; maximiert bleibt maximiert.

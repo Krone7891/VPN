@@ -23,6 +23,12 @@ use std::time::Duration;
 /// und unter der Wartezeit der Gegenseite (Client 35 s, Server 60 s)
 pub const KA_MAX_MS: u32 = 17_000;
 pub const KA_MIN_MS: u32 = 3_000;
+/// Ruhe-Modus: so lange ohne Daten, dann seltene Lebenszeichen (Strom sparen, v. a. Mobilfunk)
+pub const RUHE_NACH: Duration = Duration::from_secs(30);
+/// Abstand der Lebenszeichen in Ruhe: unter dem Leerlauf-Limit von Firewalls/Proxys (ab 60 s) und unter der
+/// Wartezeit des Servers (60 s) – auch aeltere Server brauchen dafuer kein Update
+pub const RUHE_MIN_MS: u32 = 36_000;
+pub const RUHE_MAX_MS: u32 = 46_000;
 
 impl Tarn {
     /// neues zufaelliges Profil (Server, bei jeder Verbindung). `leicht` = Leistungsmodus: kaum Fuellbytes.
@@ -56,6 +62,11 @@ impl Tarn {
     pub fn lebenszeichen(&self) -> Duration {
         let ms = if self.ka_max > self.ka_min { rand::rng().random_range(self.ka_min..=self.ka_max) } else { self.ka_min };
         Duration::from_millis(ms as u64)
+    }
+
+    /// Wartezeit bis zum naechsten Lebenszeichen im Ruhe-Modus (zufaellig, kein fester Takt)
+    pub fn lebenszeichen_ruhe(&self) -> Duration {
+        Duration::from_millis(rand::rng().random_range(RUHE_MIN_MS..=RUHE_MAX_MS) as u64)
     }
 
     /// Klartext-Buendel vor dem Verschluesseln auffuellen (REC_PAD, wird beim Empfang ignoriert)
@@ -117,6 +128,9 @@ mod tests {
             }
             let ka = t.lebenszeichen();
             assert!(ka >= Duration::from_millis(KA_MIN_MS as u64) && ka <= Duration::from_millis(KA_MAX_MS as u64));
+            let ruhe = t.lebenszeichen_ruhe();
+            // seltener als normal, aber sicher unter 60 s (Server-Wartezeit, Leerlauf-Limits von Proxys)
+            assert!(ruhe > Duration::from_millis(KA_MAX_MS as u64) && ruhe <= Duration::from_secs(50));
         }
     }
 

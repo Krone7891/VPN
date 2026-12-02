@@ -1,18 +1,18 @@
 {
  "android": {
-  "version": "1.5.4",
-  "fp2": "1ba81e52f6a9b5f72e93ab3d8697879bb24529f4c5c3b073c90dd2141be41271"
+  "version": "1.5.6",
+  "fp2": "209fcb2e544de1a5700af6809618f0139bbff72afac838da26b7d619b1ed0d27"
  },
  "windows": {
-  "version": "1.5.5",
-  "fp2": "32c2dfb2297a231f7b1de0894f08fde402094cbfd9651b5ed21fd2d271510227"
+  "version": "1.5.6",
+  "fp2": "57585491930cf6add512aa1caa717bc93edf363bb162d324e619b6e51a0f093a"
  },
  "linux": {
-  "version": "1.5.5",
-  "fp2": "32c2dfb2297a231f7b1de0894f08fde402094cbfd9651b5ed21fd2d271510227"
+  "version": "1.5.6",
+  "fp2": "57585491930cf6add512aa1caa717bc93edf363bb162d324e619b6e51a0f093a"
  },
  "server": {
-  "version": "1.5.0",
-  "fp2": "f0b13224f4337b3982003c09de07f64da87fa3442d7b6770fb496e6fa11b8fa8"
+  "version": "1.5.1",
+  "fp2": "d2212dc6f3ab73ad09b2e662337c303618fc713d0540d04270d4bd58ae32e201"
  }
 }

@@ -433,6 +433,9 @@ pub async fn session(
     }
     // Geschwindigkeitstest: Upload laeuft bis zu diesem Zeitpunkt (vom Empfangs-Task nach dem Download gesetzt)
     let (up_tx, mut up_rx) = mpsc::channel::<()>(1);
+    // aktueller Abstand der Lebenszeichen (ms) – der Empfang wartet entsprechend lange auf die Antwort
+    let ka_ms = Arc::new(AtomicU64::new(tarn.ka_max as u64));
+    let ka_ms_rx = ka_ms.clone();
 
     let mut sender = tokio::spawn(async move {
         let send_fail = |out_err: &Arc<Mutex<String>>| {
@@ -500,10 +503,15 @@ pub async fn session(
         // Lebenszeichen in zufaelligen Abstaenden (Tarn-Profil), erstes gleich zu Beginn (Ping-Messung)
         let ka = tokio::time::sleep(Duration::from_millis(300));
         tokio::pin!(ka);
-        let mut report_tick = tokio::time::interval(Duration::from_secs(2));
+        let mut report_tick = tokio::time::interval(Duration::from_secs(5));
         report_tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
         let mut up_until: Option<Instant> = None;
         let filler = vec![0u8; SPEED_CHUNK];
+        // Ruhe-Modus (Strom sparen): fliessen eine Weile keine Daten, kommen die Lebenszeichen nur noch alle ~40 s –
+        // das Mobilfunk-Modem kann dazwischen schlafen. Sobald wieder Daten fliessen: sofort Lebenszeichen, normaler Takt.
+        let mut ruhe = false;
+        let mut ka_pakete = u64::MAX;
+        let mut ruhig_seit = Instant::now();
         loop {
             let mut buf = Vec::with_capacity(BUNDLE_TARGET + 2048);
             tokio::select! {
@@ -541,6 +549,11 @@ pub async fn session(
                 }
                 p = rx.recv() => {
                     let Some(p) = p else { return Err("TUN geschlossen".to_string()) };
+                    if ruhe {
+                        // aus der Ruhe: Verbindung gleich pruefen (nach langem Schlaf koennte sie tot sein)
+                        ruhe = false;
+                        ka.as_mut().reset(tokio::time::Instant::now());
+                    }
                     let mut n = 0u64;
                     let mut bytes = 0u64;
                     if p.len() <= u16::MAX as usize { bytes += p.len() as u64; n += 1; push_record(&mut buf, REC_PACKET, &p); }
@@ -571,7 +584,15 @@ pub async fn session(
                     push_record(&mut buf, REC_INFO, &r);
                 }
                 _ = &mut ka => {
-                    ka.as_mut().reset(tokio::time::Instant::now() + tarn.lebenszeichen());
+                    let pakete = st_tx.tx_packets.load(Relaxed) + st_tx.rx_packets.load(Relaxed);
+                    if pakete != ka_pakete {
+                        ka_pakete = pakete;
+                        ruhig_seit = Instant::now();
+                    }
+                    ruhe = ruhig_seit.elapsed() >= crate::tarn::RUHE_NACH && up_until.is_none() && !st_tx.speed.lock().unwrap().laeuft();
+                    let naechstes = if ruhe { tarn.lebenszeichen_ruhe() } else { tarn.lebenszeichen() };
+                    ka_ms.store(naechstes.as_millis() as u64, Relaxed);
+                    ka.as_mut().reset(tokio::time::Instant::now() + naechstes);
                     let mut d = [0u8; 12];
                     d[..8].copy_from_slice(&(t0.elapsed().as_micros() as u64).to_be_bytes());
                     d[8..].copy_from_slice(&(st_tx.rtt_us.load(Relaxed).min(u32::MAX as u64) as u32).to_be_bytes());
@@ -588,8 +609,10 @@ pub async fn session(
     let st_rx = status.clone();
     let mut receiver = tokio::spawn(async move {
         loop {
-            let mut buf = match tokio::time::timeout(Duration::from_secs(35), inc.recv()).await {
-                Err(_) => return Err("keine Antwort vom Server seit 35 s – verbinde neu".to_string()),
+            // normal 35 s; im Ruhe-Modus etwas laenger als der Abstand der Lebenszeichen
+            let warten = Duration::from_millis(ka_ms_rx.load(Relaxed) + 15_000).max(Duration::from_secs(35));
+            let mut buf = match tokio::time::timeout(warten, inc.recv()).await {
+                Err(_) => return Err(format!("keine Antwort vom Server seit {} s – verbinde neu", warten.as_secs())),
                 Ok(None) | Ok(Some(crate::pipe::Rein::Ende)) => return Err("Server hat die Verbindung beendet".to_string()),
                 Ok(Some(crate::pipe::Rein::Fehler(e))) => return Err(format!("Verbindung abgebrochen: {e}")),
                 Ok(Some(crate::pipe::Rein::Daten(b))) => b,
