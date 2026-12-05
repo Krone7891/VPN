@@ -7,6 +7,13 @@ cd "$(dirname "$0")"
 # Signier-Schluessel fuer App-Updates (geheim, nur hier beim Bauen). Fehlt er, wird ein neuer erzeugt und sein
 # oeffentlicher Teil nach kvpn/update-key.pub geschrieben (die Apps nehmen dann nur noch damit signierte Updates an).
 KEY=${KVPN_UPDATE_KEY:-$HOME/.kronevpn/update-ed25519.pk8}
+if [ ! -f "$KEY" ] && [ -s kvpn/update-key.pub ]; then
+  # Es gibt schon einen oeffentlichen Schluessel -> die installierten Apps nehmen NUR damit signierte Updates an.
+  # Ein neuer Schluessel wuerde alle Geraete vom Update abschneiden, also lieber abbrechen.
+  echo "Signier-Schluessel $KEY fehlt – die Apps werden auf dem Rechner gebaut, der ihn hat (siehe README)."
+  echo "Nur wenn er wirklich verloren ist: kvpn/update-key.pub loeschen, dann wird ein neuer erzeugt."
+  exit 1
+fi
 if [ ! -f "$KEY" ]; then
   cargo build --release -p kvpn-server
   target/release/kvpn-server update-keygen "$KEY" kvpn/update-key.pub

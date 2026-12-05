@@ -55,6 +55,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle s) {
         super.onCreate(s);
+        try {
+            ServerMeldungen.schedule(this);          // Server-Meldungen alle ~15 Min. (angemeldete Handys)
+        } catch (Throwable ignored) {
+        }
         Absturz.install(this);
         dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         cBg = dark ? 0xFF0F1115 : 0xFFF4F5F8;
@@ -291,6 +295,9 @@ public class MainActivity extends Activity {
         Button stats = button("Statistik im Browser öffnen", false);
         stats.setOnClickListener(v -> openStats());
         c3.addView(stats);
+        Button upd = button("🖥 Server: Zustand, Updates, Dienste", false);
+        upd.setOnClickListener(v -> startActivity(new Intent(this, UpdateActivity.class)));
+        c3.addView(upd);
         Button admin = button("Admin-Seite öffnen (im VPN)", false);
         admin.setOnClickListener(v -> openAdmin());
         c3.addView(admin);

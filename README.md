@@ -82,6 +82,11 @@ Gerät ── TLS 1.3 :443 ──► (Firewall / Proxy) ──► dein Server �
 | Windows | Programmfenster, Symbol neben der Uhr, läuft als Dienst im Hintergrund | KroneVPN.exe |
 | Linux | als Dienst (systemd) oder im Terminal | `sudo kronevpn-linux 'kronevpn://…' --hintergrund` |
 
+## Neu in Android-App 1.5.7
+
+- **Server-Seite in der App** („🖥 Server: Zustand, Updates, Dienste“): Zustand des Servers (Laufzeit, Last, RAM, Temperatur, Speicher, Dienste), ausgefallene Dienste neu starten, alle Apps auf dem Server aktualisieren (Branch wählen, Log live), letztes Update zurücknehmen, Verlauf. Beim ersten Mal mit dem Admin-Passwort anmelden, danach geht alles, was etwas verändert, nur mit dem Fingerabdruck (Schlüssel im Android-Keystore, der Server prüft die Signatur).
+- **Server-Meldungen aufs Handy:** neuer Branch („Jetzt aktualisieren“), Update fertig/fehlgeschlagen, Speicher fast voll, Dienst ausgefallen, CPU zu heiß, viele falsche Anmeldungen, täglicher Sicherungsbericht. Bei eingeschaltetem Bildschirm und laufendem VPN sofort, sonst etwa alle 15 Minuten (spart Akku).
+
 ## Neu in Apps 1.5.6 (Server 1.5.1: nur neu gebaut, keine Änderung nötig)
 
 - **Spart Akku:** Fließen eine halbe Minute keine Daten (Handy liegt rum, Bildschirm aus), schickt die App ihr Lebenszeichen nur noch etwa alle 40 Sekunden statt alle 4–17 Sekunden – das Mobilfunk-Modem kann dazwischen schlafen. Sobald wieder Daten fließen, prüft sie sofort die Verbindung und ist wieder im normalen Takt. Funktioniert mit jedem bisherigen Server, Firmen-Firewalls trennen dabei nicht.

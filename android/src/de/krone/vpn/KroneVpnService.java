@@ -181,6 +181,7 @@ public class KroneVpnService extends VpnService {
                 }
             }
             watchNetwork();
+            ServerMeldungen.startLive(this);         // Meldungen vom Server (nur angemeldete Handys)
             timer.removeCallbacks(checkUpdate);
             timer.postDelayed(checkUpdate, 5000);
             timer.removeCallbacks(reportLoc);
@@ -400,6 +401,7 @@ public class KroneVpnService extends VpnService {
 
     @Override
     public void onDestroy() {
+        ServerMeldungen.stopLive();
         stopTunnel(false);
         super.onDestroy();
     }

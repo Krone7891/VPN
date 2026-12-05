@@ -10,6 +10,10 @@
          wertet stille Selbst-Updates bei Apps ausserhalb des Play Store als Risiko -->
     <!-- Hinweis "Update bereit – tippen zum Installieren" (Android 13+ fragt einmal nach) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Server-Update ("Alle Apps aktualisieren") nur mit Fingerabdruck -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- Server-Meldungen (neues Update, Warnungen) auch nach Neustart des Handys abholen (JobScheduler, setPersisted) -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Vordergrund-Dienst mit dauerhafter Benachrichtigung, solange das VPN laeuft ("verbunden", "Standort wird
          geteilt") – so laeuft nichts verdeckt; auch fuer den Neustart nach einem Update -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -56,6 +60,13 @@
             </intent-filter>
         </activity>
 
+        <!-- Server-Update: neueste Aenderungen einspielen und alle Apps bauen (Fingerabdruck, Server: hs-update-dienst) -->
+        <activity
+            android:name=".UpdateActivity"
+            android:exported="false"
+            android:label="Server"
+            android:configChanges="orientation|screenSize|uiMode" />
+
         <service
             android:name=".KroneVpnService"
             android:exported="false"
@@ -82,6 +93,12 @@
             <meta-data android:name="android.service.quicksettings.ACTIVE_TILE" android:value="true" />
             <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true" />
         </service>
+
+        <!-- Server-Meldungen alle ~15 Min. abholen, wenn das VPN aus ist -->
+        <service
+            android:name=".ServerMeldungen"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <receiver android:name=".Updater$Result" android:exported="false" />
         <receiver android:name=".Updater$Replaced" android:exported="true">
